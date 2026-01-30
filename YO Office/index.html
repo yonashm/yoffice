@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yonas Office Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --primary-dark: #1a252f;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #ecf0f1;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-logo i {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .login-logo h1 {
+            color: var(--dark);
+            font-size: 2.2rem;
+        }
+        
+        .login-logo p {
+            color: var(--gray);
+            margin-top: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(44, 62, 80, 0.3);
+        }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .error-message {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard-container {
+            display: none;
+        }
+        
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: white;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 1000;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-left h2 {
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+        
+        .header-left h2 i {
+            margin-right: 10px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 30px;
+            transition: background 0.3s;
+        }
+        
+        .user-profile:hover {
+            background-color: #f5f7ff;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+        
+        .logout-btn:hover {
+            color: var(--danger);
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--header-height));
+            background: white;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.05);
+            padding: 25px 0;
+            z-index: 999;
+            transition: transform 0.3s;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .menu-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            color: var(--dark);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background-color: #f5f7ff;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+        
+        .menu-item i {
+            width: 25px;
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 30px;
+            min-height: calc(100vh - var(--header-height));
+            transition: margin-left 0.3s;
+        }
+        
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .page-title i {
+            margin-right: 15px;
+            color: var(--primary);
+        }
+        
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon.task {
+            background-color: rgba(44, 62, 80, 0.1);
+            color: var(--primary);
+        }
+        
+        .card-icon.completed {
+            background-color: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+        
+        .card-icon.inprogress {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+        
+        .card-icon.commented {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+        
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .card-label {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+        
+        /* Charts Container */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 1200px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .chart-box {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+        }
+        
+        .chart-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        /* Task Entry Form */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(44, 62, 80, 0.3);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-completed {
+            background-color: rgba(39, 174, 96, 0.2);
+            color: #1e8449;
+        }
+        
+        .status-inprogress {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: #b9770e;
+        }
+        
+        .status-commented {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+        }
+        
+        .task-type {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-right: 10px;
+        }
+        
+        .task-court {
+            background-color: #e8f4fd;
+            color: #2980b9;
+        }
+        
+        .task-office {
+            background-color: #e8f8f1;
+            color: #27ae60;
+        }
+        
+        .task-police {
+            background-color: #fef5e7;
+            color: #f39c12;
+        }
+        
+        /* Task List */
+        .task-list-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .task-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .task-table th, .task-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .task-table th {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .task-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .action-btn.edit {
+            background-color: rgba(44, 62, 80, 0.1);
+            color: var(--primary);
+        }
+        
+        .action-btn.edit:hover {
+            background-color: rgba(44, 62, 80, 0.2);
+        }
+        
+        .action-btn.delete {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+        
+        .action-btn.delete:hover {
+            background-color: rgba(231, 76, 60, 0.2);
+        }
+        
+        /* Filter Controls */
+        .filter-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        /* Reports Section */
+        .reports-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .report-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .report-results {
+            margin-top: 25px;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                color: var(--primary);
+                margin-right: 15px;
+                cursor: pointer;
+            }
+        }
+        
+        .menu-toggle {
+            display: none;
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: slideInRight 0.3s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification.success {
+            background-color: var(--success);
+        }
+        
+        .notification.error {
+            background-color: var(--danger);
+        }
+        
+        .notification.warning {
+            background-color: var(--warning);
+        }
+        
+        .notification.info {
+            background-color: var(--primary);
+        }
+        
+        .close-notification {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        /* Date Range Picker */
+        .date-range {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .date-range input {
+            padding: 10px;
+            border: 2px solid #e1e5ee;
+            border-radius: 6px;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+            display: none;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <div class="login-logo">
+                <i class="fas fa-briefcase"></i>
+                <h1>Yonas Office Management</h1>
+                <p>Office Task Management System</p>
+            </div>
+            
+            <div class="error-message" id="loginError">
+                <i class="fas fa-exclamation-circle"></i> Invalid username or password
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter your username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <p>© 2023 Yonas Office Management. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Dashboard -->
+    <div class="dashboard-container" id="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2><i class="fas fa-briefcase"></i> Yonas Office Management</h2>
+            </div>
+            
+            <div class="header-right">
+                <div class="user-profile" id="userProfile">
+                    <div class="user-avatar" id="userAvatar">Y</div>
+                    <div class="user-info">
+                        <div class="user-name" id="userName">Yonas</div>
+                        <div class="user-role" id="userRole">Office Manager</div>
+                    </div>
+                </div>
+                
+                <button class="logout-btn" id="logoutBtn" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+        
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="#" class="menu-item active" data-page="dashboard">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-page="tasks">
+                        <i class="fas fa-plus-circle"></i> Add Task
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-page="taskList">
+                        <i class="fas fa-list-alt"></i> Task List
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-page="reports">
+                        <i class="fas fa-chart-bar"></i> Reports
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-page="analytics">
+                        <i class="fas fa-chart-pie"></i> Analytics
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-page="users">
+                        <i class="fas fa-users"></i> Users
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-page="settings">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Dashboard Page -->
+            <div class="page-content active" id="pageDashboard">
+                <h1 class="page-title"><i class="fas fa-tachometer-alt"></i> Dashboard Overview</h1>
+                
+                <!-- Stats Cards -->
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <div class="card-icon task">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="card-value" id="totalTasks">0</div>
+                        <div class="card-label">Total Tasks</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon completed">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="card-value" id="completedTasks">0</div>
+                        <div class="card-label">Completed Tasks</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon inprogress">
+                            <i class="fas fa-spinner"></i>
+                        </div>
+                        <div class="card-value" id="inProgressTasks">0</div>
+                        <div class="card-label">In Progress</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon commented">
+                            <i class="fas fa-comment-alt"></i>
+                        </div>
+                        <div class="card-value" id="commentedTasks">0</div>
+                        <div class="card-label">Commented Tasks</div>
+                    </div>
+                </div>
+                
+                <!-- Charts -->
+                <div class="charts-container">
+                    <div class="chart-box">
+                        <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Tasks by Type</h3>
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-box">
+                        <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Tasks by Status</h3>
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Recent Tasks -->
+                <div class="task-list-container">
+                    <h3 class="chart-title"><i class="fas fa-history"></i> Recent Tasks</h3>
+                    <div class="table-container">
+                        <table class="task-table" id="recentTasksTable">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Title</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentTasksTableBody">
+                                <!-- Recent tasks will be populated here -->
+                            </tbody>
+                        </table>
+                        <div class="empty-state" id="emptyRecentTasks">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h3>No Tasks Yet</h3>
+                            <p>Add your first task to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Add Task Page -->
+            <div class="page-content" id="pageTasks">
+                <h1 class="page-title"><i class="fas fa-plus-circle"></i> Add New Task</h1>
+                
+                <div class="task-list-container">
+                    <form id="taskForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="taskType">Task Type *</label>
+                                <select id="taskType" required>
+                                    <option value="">Select task type</option>
+                                    <option value="court">Court</option>
+                                    <option value="office">Office</option>
+                                    <option value="police">Police</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="taskTitle">Task Title *</label>
+                                <input type="text" id="taskTitle" placeholder="Enter task title" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="taskDescription">Description</label>
+                            <textarea id="taskDescription" placeholder="Enter task description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="taskStatus">Status *</label>
+                                <select id="taskStatus" required>
+                                    <option value="">Select status</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="inprogress">In Progress</option>
+                                    <option value="commented">Commented</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="taskPriority">Priority</label>
+                                <select id="taskPriority">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="taskComments">Comments</label>
+                            <textarea id="taskComments" placeholder="Add any comments about the task" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="taskDate">Date</label>
+                                <input type="date" id="taskDate" value="">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="taskAssignee">Assignee</label>
+                                <select id="taskAssignee">
+                                    <option value="">Unassigned</option>
+                                    <option value="yonas">Yonas</option>
+                                    <option value="john">John</option>
+                                    <option value="michael">Michael</option>
+                                    <option value="sarah">Sarah</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Task
+                        </button>
+                        
+                        <button type="button" class="btn" id="clearForm">
+                            <i class="fas fa-eraser"></i> Clear Form
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Task List Page -->
+            <div class="page-content" id="pageTaskList">
+                <h1 class="page-title"><i class="fas fa-list-alt"></i> Task List</h1>
+                
+                <!-- Filter Controls -->
+                <div class="filter-container">
+                    <h3>Filter Tasks</h3>
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <label for="filterType">Task Type</label>
+                            <select id="filterType">
+                                <option value="">All Types</option>
+                                <option value="court">Court</option>
+                                <option value="office">Office</option>
+                                <option value="police">Police</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterStatus">Status</label>
+                            <select id="filterStatus">
+                                <option value="">All Statuses</option>
+                                <option value="completed">Completed</option>
+                                <option value="inprogress">In Progress</option>
+                                <option value="commented">Commented</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterPriority">Priority</label>
+                            <select id="filterPriority">
+                                <option value="">All Priorities</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterAssignee">Assignee</label>
+                            <select id="filterAssignee">
+                                <option value="">All Assignees</option>
+                                <option value="yonas">Yonas</option>
+                                <option value="john">John</option>
+                                <option value="michael">Michael</option>
+                                <option value="sarah">Sarah</option>
+                                <option value="unassigned">Unassigned</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <label for="filterDateFrom">Date From</label>
+                            <input type="date" id="filterDateFrom">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterDateTo">Date To</label>
+                            <input type="date" id="filterDateTo">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterKeyword">Keyword Search</label>
+                            <input type="text" id="filterKeyword" placeholder="Search in title or description">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-actions">
+                        <button class="btn btn-primary" id="applyFilters">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        
+                        <button class="btn" id="clearFilters">
+                            <i class="fas fa-undo"></i> Clear Filters
+                        </button>
+                        
+                        <button class="btn btn-success" id="exportTasks">
+                            <i class="fas fa-download"></i> Export Tasks
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Task List -->
+                <div class="task-list-container">
+                    <div class="table-container">
+                        <table class="task-table" id="taskListTable">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Title</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Assignee</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="taskListTableBody">
+                                <!-- Tasks will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="empty-state" id="emptyTaskList">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>No Tasks Found</h3>
+                        <p>Try adjusting your filters or add a new task.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reports Page -->
+            <div class="page-content" id="pageReports">
+                <h1 class="page-title"><i class="fas fa-chart-bar"></i> Advanced Reports</h1>
+                
+                <div class="reports-container">
+                    <div class="report-controls">
+                        <select id="reportType" class="btn">
+                            <option value="summary">Task Summary</option>
+                            <option value="type">By Task Type</option>
+                            <option value="status">By Status</option>
+                            <option value="priority">By Priority</option>
+                            <option value="assignee">By Assignee</option>
+                            <option value="time">Time Analysis</option>
+                        </select>
+                        
+                        <div class="date-range">
+                            <input type="date" id="reportDateFrom">
+                            <span>to</span>
+                            <input type="date" id="reportDateTo">
+                        </div>
+                        
+                        <button class="btn btn-primary" id="generateReport">
+                            <i class="fas fa-chart-pie"></i> Generate Report
+                        </button>
+                        
+                        <button class="btn btn-success" id="exportReport">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                        
+                        <button class="btn" id="printReport">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                    </div>
+                    
+                    <div class="report-results" id="reportResults">
+                        <p>Select report type and click "Generate Report" to view data.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Analytics Page -->
+            <div class="page-content" id="pageAnalytics">
+                <h1 class="page-title"><i class="fas fa-chart-pie"></i> Analytics & Insights</h1>
+                
+                <div class="charts-container">
+                    <div class="chart-box">
+                        <h3 class="chart-title"><i class="fas fa-chart-line"></i> Tasks Trend (Last 7 Days)</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-box">
+                        <h3 class="chart-title"><i class="fas fa-user-check"></i> Performance by Assignee</h3>
+                        <canvas id="assigneeChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="task-list-container" style="margin-top: 30px;">
+                    <h3 class="chart-title"><i class="fas fa-lightbulb"></i> Key Insights</h3>
+                    <div id="insightsContent">
+                        <!-- Insights will be generated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Users Page -->
+            <div class="page-content" id="pageUsers">
+                <h1 class="page-title"><i class="fas fa-users"></i> User Management</h1>
+                
+                <div class="task-list-container">
+                    <div class="filter-actions" style="margin-bottom: 20px;">
+                        <button class="btn btn-primary" id="addUserBtn">
+                            <i class="fas fa-user-plus"></i> Add New User
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="task-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                    <th>Email</th>
+                                    <th>Tasks Assigned</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Settings Page -->
+            <div class="page-content" id="pageSettings">
+                <h1 class="page-title"><i class="fas fa-cog"></i> System Settings</h1>
+                
+                <div class="task-list-container">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="systemName">System Name</label>
+                            <input type="text" id="systemName" value="Yonas Office Management" placeholder="System Name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="defaultTaskType">Default Task Type</label>
+                            <select id="defaultTaskType">
+                                <option value="court">Court</option>
+                                <option value="office" selected>Office</option>
+                                <option value="police">Police</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemsPerPage">Items Per Page</label>
+                            <select id="itemsPerPage">
+                                <option value="10">10</option>
+                                <option value="25" selected>25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="autoRefresh">Auto Refresh Dashboard (seconds)</label>
+                            <select id="autoRefresh">
+                                <option value="0">Off</option>
+                                <option value="30">30</option>
+                                <option value="60" selected>60</option>
+                                <option value="300">300</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="backupData">Data Backup</label>
+                        <div class="filter-actions">
+                            <button class="btn btn-primary" id="backupBtn">
+                                <i class="fas fa-download"></i> Backup Data
+                            </button>
+                            
+                            <button class="btn" id="restoreBtn">
+                                <i class="fas fa-upload"></i> Restore Data
+                            </button>
+                            
+                            <button class="btn btn-danger" id="clearDataBtn">
+                                <i class="fas fa-trash"></i> Clear All Data
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button class="btn btn-primary" id="saveSettings">
+                            <i class="fas fa-save"></i> Save Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- User Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalUserTitle">Add New User</h3>
+                <button class="close-modal" id="closeUserModal">&times;</button>
+            </div>
+            
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userFullName">Full Name *</label>
+                        <input type="text" id="userFullName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userUsername">Username *</label>
+                        <input type="text" id="userUsername" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userPassword">Password *</label>
+                        <input type="password" id="userPassword" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userEmail">Email</label>
+                        <input type="email" id="userEmail">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userRole">Role *</label>
+                        <select id="userRole" required>
+                            <option value="admin">Administrator</option>
+                            <option value="manager">Manager</option>
+                            <option value="user" selected>User</option>
+                            <option value="viewer">Viewer</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userStatus">Status</label>
+                        <select id="userStatus">
+                            <option value="active" selected>Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="suspended">Suspended</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="filter-actions" style="margin-top: 25px;">
+                    <button type="submit" class="btn btn-primary">Save User</button>
+                    <button type="button" class="btn" id="cancelUserModal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <script>
+        // Database for Yonas Office Management using LocalStorage
+        class OfficeDatabase {
+            constructor() {
+                this.STORAGE_KEYS = {
+                    TASKS: 'yonas_office_tasks',
+                    USERS: 'yonas_office_users',
+                    SETTINGS: 'yonas_office_settings',
+                    CURRENT_USER: 'yonas_office_current_user'
+                };
+                
+                // Initialize default data if not exists
+                this.initializeDefaultData();
+            }
+            
+            initializeDefaultData() {
+                // Initialize tasks
+                if (!localStorage.getItem(this.STORAGE_KEYS.TASKS)) {
+                    const defaultTasks = [
+                        {
+                            id: 1,
+                            type: 'court',
+                            title: 'Prepare court documents',
+                            description: 'Prepare all necessary documents for the upcoming case',
+                            status: 'completed',
+                            priority: 'high',
+                            comments: 'All documents submitted and approved',
+                            assignee: 'yonas',
+                            date: this.getDateString(-2),
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 2,
+                            type: 'office',
+                            title: 'Monthly report submission',
+                            description: 'Compile and submit monthly office performance report',
+                            status: 'inprogress',
+                            priority: 'medium',
+                            comments: 'Waiting for department data',
+                            assignee: 'john',
+                            date: this.getDateString(-1),
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 3,
+                            type: 'police',
+                            title: 'Case investigation update',
+                            description: 'Follow up on ongoing investigation case #4521',
+                            status: 'commented',
+                            priority: 'urgent',
+                            comments: 'New evidence found, needs further analysis',
+                            assignee: 'michael',
+                            date: this.getDateString(0),
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 4,
+                            type: 'court',
+                            title: 'Witness coordination',
+                            description: 'Coordinate with witnesses for upcoming trial',
+                            status: 'inprogress',
+                            priority: 'medium',
+                            comments: '',
+                            assignee: '',
+                            date: this.getDateString(0),
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 5,
+                            type: 'office',
+                            title: 'Budget planning meeting',
+                            description: 'Attend quarterly budget planning meeting',
+                            status: 'completed',
+                            priority: 'high',
+                            comments: 'Meeting completed successfully',
+                            assignee: 'sarah',
+                            date: this.getDateString(-5),
+                            createdAt: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem(this.STORAGE_KEYS.TASKS, JSON.stringify(defaultTasks));
+                }
+                
+                // Initialize users
+                if (!localStorage.getItem(this.STORAGE_KEYS.USERS)) {
+                    const defaultUsers = [
+                        {
+                            id: 1,
+                            fullName: 'Yonas',
+                            username: 'yonas',
+                            password: 'YOyo',
+                            email: 'yonas@office.com',
+                            role: 'admin',
+                            status: 'active',
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 2,
+                            fullName: 'John Smith',
+                            username: 'john',
+                            password: 'john123',
+                            email: 'john@office.com',
+                            role: 'user',
+                            status: 'active',
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 3,
+                            fullName: 'Michael Brown',
+                            username: 'michael',
+                            password: 'michael123',
+                            email: 'michael@office.com',
+                            role: 'manager',
+                            status: 'active',
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 4,
+                            fullName: 'Sarah Johnson',
+                            username: 'sarah',
+                            password: 'sarah123',
+                            email: 'sarah@office.com',
+                            role: 'user',
+                            status: 'active',
+                            createdAt: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem(this.STORAGE_KEYS.USERS, JSON.stringify(defaultUsers));
+                }
+                
+                // Initialize settings
+                if (!localStorage.getItem(this.STORAGE_KEYS.SETTINGS)) {
+                    const defaultSettings = {
+                        systemName: 'Yonas Office Management',
+                        defaultTaskType: 'office',
+                        itemsPerPage: 25,
+                        autoRefresh: 60
+                    };
+                    localStorage.setItem(this.STORAGE_KEYS.SETTINGS, JSON.stringify(defaultSettings));
+                }
+            }
+            
+            getDateString(daysOffset) {
+                const date = new Date();
+                date.setDate(date.getDate() + daysOffset);
+                return date.toISOString().split('T')[0];
+            }
+            
+            // Task methods
+            getAllTasks() {
+                const tasks = localStorage.getItem(this.STORAGE_KEYS.TASKS);
+                return tasks ? JSON.parse(tasks) : [];
+            }
+            
+            saveTask(task) {
+                const tasks = this.getAllTasks();
+                
+                if (task.id) {
+                    // Update existing task
+                    const index = tasks.findIndex(t => t.id === task.id);
+                    if (index !== -1) {
+                        tasks[index] = task;
+                    }
+                } else {
+                    // Add new task
+                    task.id = this.generateId(tasks);
+                    task.createdAt = new Date().toISOString();
+                    if (!task.date) {
+                        task.date = new Date().toISOString().split('T')[0];
+                    }
+                    tasks.push(task);
+                }
+                
+                localStorage.setItem(this.STORAGE_KEYS.TASKS, JSON.stringify(tasks));
+                return task;
+            }
+            
+            deleteTask(id) {
+                let tasks = this.getAllTasks();
+                tasks = tasks.filter(task => task.id !== id);
+                localStorage.setItem(this.STORAGE_KEYS.TASKS, JSON.stringify(tasks));
+                return true;
+            }
+            
+            // User methods
+            getAllUsers() {
+                const users = localStorage.getItem(this.STORAGE_KEYS.USERS);
+                return users ? JSON.parse(users) : [];
+            }
+            
+            saveUser(user) {
+                const users = this.getAllUsers();
+                
+                if (user.id) {
+                    // Update existing user
+                    const index = users.findIndex(u => u.id === user.id);
+                    if (index !== -1) {
+                        users[index] = user;
+                    }
+                } else {
+                    // Add new user
+                    user.id = this.generateId(users);
+                    user.createdAt = new Date().toISOString();
+                    users.push(user);
+                }
+                
+                localStorage.setItem(this.STORAGE_KEYS.USERS, JSON.stringify(users));
+                return user;
+            }
+            
+            deleteUser(id) {
+                let users = this.getAllUsers();
+                users = users.filter(user => user.id !== id);
+                localStorage.setItem(this.STORAGE_KEYS.USERS, JSON.stringify(users));
+                return true;
+            }
+            
+            // Authentication methods
+            authenticate(username, password) {
+                const users = this.getAllUsers();
+                const user = users.find(u => u.username === username && u.password === password && u.status === 'active');
+                return user || null;
+            }
+            
+            setCurrentUser(user) {
+                localStorage.setItem(this.STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+            }
+            
+            getCurrentUser() {
+                const user = localStorage.getItem(this.STORAGE_KEYS.CURRENT_USER);
+                return user ? JSON.parse(user) : null;
+            }
+            
+            logout() {
+                localStorage.removeItem(this.STORAGE_KEYS.CURRENT_USER);
+            }
+            
+            // Settings methods
+            getSettings() {
+                const settings = localStorage.getItem(this.STORAGE_KEYS.SETTINGS);
+                return settings ? JSON.parse(settings) : {};
+            }
+            
+            saveSettings(settings) {
+                localStorage.setItem(this.STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+            }
+            
+            // Utility methods
+            generateId(items) {
+                if (items.length === 0) return 1;
+                const maxId = Math.max(...items.map(item => item.id));
+                return maxId + 1;
+            }
+            
+            // Backup and restore
+            backupData() {
+                const data = {
+                    tasks: this.getAllTasks(),
+                    users: this.getAllUsers(),
+                    settings: this.getSettings(),
+                    timestamp: new Date().toISOString()
+                };
+                return JSON.stringify(data, null, 2);
+            }
+            
+            restoreData(data) {
+                try {
+                    const parsedData = JSON.parse(data);
+                    
+                    if (parsedData.tasks) {
+                        localStorage.setItem(this.STORAGE_KEYS.TASKS, JSON.stringify(parsedData.tasks));
+                    }
+                    
+                    if (parsedData.users) {
+                        localStorage.setItem(this.STORAGE_KEYS.USERS, JSON.stringify(parsedData.users));
+                    }
+                    
+                    if (parsedData.settings) {
+                        localStorage.setItem(this.STORAGE_KEYS.SETTINGS, JSON.stringify(parsedData.settings));
+                    }
+                    
+                    return true;
+                } catch (error) {
+                    console.error('Error restoring data:', error);
+                    return false;
+                }
+            }
+            
+            clearAllData() {
+                localStorage.removeItem(this.STORAGE_KEYS.TASKS);
+                localStorage.removeItem(this.STORAGE_KEYS.USERS);
+                localStorage.removeItem(this.STORAGE_KEYS.SETTINGS);
+                localStorage.removeItem(this.STORAGE_KEYS.CURRENT_USER);
+                
+                // Reinitialize default data
+                this.initializeDefaultData();
+            }
+        }
+        
+        // Application Class for Yonas Office Management
+        class OfficeManagementApp {
+            constructor() {
+                this.db = new OfficeDatabase();
+                this.currentUser = null;
+                this.currentPage = 'dashboard';
+                this.charts = {};
+                this.filters = {
+                    type: '',
+                    status: '',
+                    priority: '',
+                    assignee: '',
+                    dateFrom: '',
+                    dateTo: '',
+                    keyword: ''
+                };
+                
+                this.initializeApp();
+            }
+            
+            initializeApp() {
+                // Check if user is already logged in
+                this.currentUser = this.db.getCurrentUser();
+                
+                if (this.currentUser) {
+                    this.showDashboard();
+                } else {
+                    this.showLogin();
+                }
+                
+                this.setupEventListeners();
+                this.loadSettings();
+                
+                // Set default date for task form
+                const today = new Date().toISOString().split('T')[0];
+                if (document.getElementById('taskDate')) {
+                    document.getElementById('taskDate').value = today;
+                }
+            }
+            
+            showLogin() {
+                document.getElementById('loginPage').style.display = 'flex';
+                document.getElementById('dashboard').style.display = 'none';
+            }
+            
+            showDashboard() {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                
+                // Update user info in header
+                this.updateUserInfo();
+                
+                // Load dashboard data
+                this.loadDashboard();
+                
+                // Set up auto-refresh if enabled
+                this.setupAutoRefresh();
+            }
+            
+            updateUserInfo() {
+                if (this.currentUser) {
+                    document.getElementById('userName').textContent = this.currentUser.fullName;
+                    document.getElementById('userRole').textContent = this.capitalizeFirstLetter(this.currentUser.role);
+                    
+                    // Set avatar initials
+                    const initials = this.currentUser.fullName
+                        .split(' ')
+                        .map(name => name[0])
+                        .join('')
+                        .toUpperCase()
+                        .substring(0, 2);
+                    
+                    document.getElementById('userAvatar').textContent = initials;
+                }
+            }
+            
+            setupEventListeners() {
+                // Login form
+                document.getElementById('loginForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleLogin();
+                });
+                
+                // Logout button
+                document.getElementById('logoutBtn').addEventListener('click', () => {
+                    this.handleLogout();
+                });
+                
+                // Menu toggle for mobile
+                document.getElementById('menuToggle').addEventListener('click', () => {
+                    document.getElementById('sidebar').classList.toggle('active');
+                });
+                
+                // Menu items for page navigation
+                document.querySelectorAll('.menu-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const page = item.getAttribute('data-page');
+                        this.navigateToPage(page);
+                        
+                        // Update active menu item
+                        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                        item.classList.add('active');
+                        
+                        // Close sidebar on mobile
+                        if (window.innerWidth < 992) {
+                            document.getElementById('sidebar').classList.remove('active');
+                        }
+                    });
+                });
+                
+                // Task form
+                document.getElementById('taskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveTask();
+                });
+                
+                // Clear form button
+                document.getElementById('clearForm').addEventListener('click', () => {
+                    document.getElementById('taskForm').reset();
+                    const today = new Date().toISOString().split('T')[0];
+                    document.getElementById('taskDate').value = today;
+                });
+                
+                // Filter controls
+                document.getElementById('applyFilters').addEventListener('click', () => {
+                    this.applyFilters();
+                });
+                
+                document.getElementById('clearFilters').addEventListener('click', () => {
+                    this.clearFilters();
+                });
+                
+                // Export tasks
+                document.getElementById('exportTasks').addEventListener('click', () => {
+                    this.exportTasks();
+                });
+                
+                // Report generation
+                document.getElementById('generateReport').addEventListener('click', () => {
+                    this.generateReport();
+                });
+                
+                // Export report
+                document.getElementById('exportReport').addEventListener('click', () => {
+                    this.exportReport();
+                });
+                
+                // Print report
+                document.getElementById('printReport').addEventListener('click', () => {
+                    this.printReport();
+                });
+                
+                // User management
+                document.getElementById('addUserBtn').addEventListener('click', () => {
+                    this.openUserModal();
+                });
+                
+                document.getElementById('closeUserModal').addEventListener('click', () => {
+                    this.closeUserModal();
+                });
+                
+                document.getElementById('cancelUserModal').addEventListener('click', () => {
+                    this.closeUserModal();
+                });
+                
+                document.getElementById('userForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveUser();
+                });
+                
+                // Settings
+                document.getElementById('saveSettings').addEventListener('click', () => {
+                    this.saveSettings();
+                });
+                
+                document.getElementById('backupBtn').addEventListener('click', () => {
+                    this.backupData();
+                });
+                
+                document.getElementById('restoreBtn').addEventListener('click', () => {
+                    this.restoreData();
+                });
+                
+                document.getElementById('clearDataBtn').addEventListener('click', () => {
+                    if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                        this.db.clearAllData();
+                        this.showNotification('All data cleared successfully. Default data restored.', 'success');
+                        this.loadDashboard();
+                        this.loadUsers();
+                    }
+                });
+                
+                // Close modal when clicking outside
+                const userModal = document.getElementById('userModal');
+                if (userModal) {
+                    userModal.addEventListener('click', (e) => {
+                        if (e.target === userModal) {
+                            this.closeUserModal();
+                        }
+                    });
+                }
+            }
+            
+            handleLogin() {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                const user = this.db.authenticate(username, password);
+                
+                if (user) {
+                    this.currentUser = user;
+                    this.db.setCurrentUser(user);
+                    this.showDashboard();
+                    this.showNotification('Login successful! Welcome ' + user.fullName, 'success');
+                } else {
+                    document.getElementById('loginError').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('loginError').style.display = 'none';
+                    }, 3000);
+                }
+            }
+            
+            handleLogout() {
+                if (confirm('Are you sure you want to logout?')) {
+                    this.db.logout();
+                    this.currentUser = null;
+                    this.showLogin();
+                    document.getElementById('loginForm').reset();
+                    this.showNotification('Logged out successfully', 'info');
+                }
+            }
+            
+            navigateToPage(page) {
+                // Hide all pages
+                document.querySelectorAll('.page-content').forEach(p => {
+                    p.classList.remove('active');
+                });
+                
+                // Show selected page
+                const pageElement = document.getElementById(`page${this.capitalizeFirstLetter(page)}`);
+                if (pageElement) {
+                    pageElement.classList.add('active');
+                    this.currentPage = page;
+                    
+                    // Load page-specific data
+                    switch(page) {
+                        case 'dashboard':
+                            this.loadDashboard();
+                            break;
+                        case 'taskList':
+                            this.loadTaskList();
+                            break;
+                        case 'users':
+                            this.loadUsers();
+                            break;
+                        case 'analytics':
+                            this.loadAnalytics();
+                            break;
+                        case 'reports':
+                            // Reset report dates to default
+                            const today = new Date().toISOString().split('T')[0];
+                            const weekAgo = new Date();
+                            weekAgo.setDate(weekAgo.getDate() - 7);
+                            const weekAgoStr = weekAgo.toISOString().split('T')[0];
+                            
+                            document.getElementById('reportDateFrom').value = weekAgoStr;
+                            document.getElementById('reportDateTo').value = today;
+                            break;
+                        case 'settings':
+                            this.loadSettings();
+                            break;
+                    }
+                }
+            }
+            
+            loadDashboard() {
+                const tasks = this.db.getAllTasks();
+                
+                // Update stats
+                document.getElementById('totalTasks').textContent = tasks.length;
+                document.getElementById('completedTasks').textContent = tasks.filter(t => t.status === 'completed').length;
+                document.getElementById('inProgressTasks').textContent = tasks.filter(t => t.status === 'inprogress').length;
+                document.getElementById('commentedTasks').textContent = tasks.filter(t => t.status === 'commented').length;
+                
+                // Load recent tasks
+                this.loadRecentTasks();
+                
+                // Load charts
+                this.loadCharts();
+            }
+            
+            loadRecentTasks() {
+                const tasks = this.db.getAllTasks()
+                    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                    .slice(0, 5);
+                
+                const tbody = document.getElementById('recentTasksTableBody');
+                if (!tbody) return;
+                
+                tbody.innerHTML = '';
+                
+                if (tasks.length === 0) {
+                    document.getElementById('emptyRecentTasks').style.display = 'block';
+                    return;
+                }
+                
+                document.getElementById('emptyRecentTasks').style.display = 'none';
+                
+                tasks.forEach(task => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><span class="task-type task-${task.type}">${task.type.toUpperCase()}</span></td>
+                        <td><strong>${task.title}</strong></td>
+                        <td>${task.description ? task.description.substring(0, 50) + (task.description.length > 50 ? '...' : '') : 'No description'}</td>
+                        <td><span class="status-badge status-${task.status}">${task.status.toUpperCase()}</span></td>
+                        <td>${task.date}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            loadCharts() {
+                const tasks = this.db.getAllTasks();
+                
+                // Destroy existing charts
+                Object.values(this.charts).forEach(chart => {
+                    if (chart) chart.destroy();
+                });
+                
+                // Tasks by Type Chart
+                const typeCtx = document.getElementById('typeChart');
+                if (typeCtx) {
+                    const typeData = {
+                        court: tasks.filter(t => t.type === 'court').length,
+                        office: tasks.filter(t => t.type === 'office').length,
+                        police: tasks.filter(t => t.type === 'police').length
+                    };
+                    
+                    this.charts.typeChart = new Chart(typeCtx.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Court', 'Office', 'Police'],
+                            datasets: [{
+                                data: [typeData.court, typeData.office, typeData.police],
+                                backgroundColor: [
+                                    'rgba(41, 128, 185, 0.8)',
+                                    'rgba(39, 174, 96, 0.8)',
+                                    'rgba(243, 156, 18, 0.8)'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+                
+                // Tasks by Status Chart
+                const statusCtx = document.getElementById('statusChart');
+                if (statusCtx) {
+                    const statusData = {
+                        completed: tasks.filter(t => t.status === 'completed').length,
+                        inprogress: tasks.filter(t => t.status === 'inprogress').length,
+                        commented: tasks.filter(t => t.status === 'commented').length
+                    };
+                    
+                    this.charts.statusChart = new Chart(statusCtx.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: ['Completed', 'In Progress', 'Commented'],
+                            datasets: [{
+                                label: 'Tasks',
+                                data: [statusData.completed, statusData.inprogress, statusData.commented],
+                                backgroundColor: [
+                                    'rgba(39, 174, 96, 0.8)',
+                                    'rgba(243, 156, 18, 0.8)',
+                                    'rgba(231, 76, 60, 0.8)'
+                                ],
+                                borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+            
+            saveTask() {
+                const task = {
+                    type: document.getElementById('taskType').value,
+                    title: document.getElementById('taskTitle').value,
+                    description: document.getElementById('taskDescription').value,
+                    status: document.getElementById('taskStatus').value,
+                    priority: document.getElementById('taskPriority').value,
+                    comments: document.getElementById('taskComments').value,
+                    assignee: document.getElementById('taskAssignee').value,
+                    date: document.getElementById('taskDate').value || new Date().toISOString().split('T')[0]
+                };
+                
+                // Validate required fields
+                if (!task.type || !task.title || !task.status) {
+                    this.showNotification('Please fill in all required fields (Type, Title, Status)', 'error');
+                    return;
+                }
+                
+                this.db.saveTask(task);
+                document.getElementById('taskForm').reset();
+                
+                // Reset date to today
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('taskDate').value = today;
+                
+                this.showNotification('Task saved successfully!', 'success');
+                
+                // If we're on the dashboard or task list, refresh the view
+                if (this.currentPage === 'dashboard' || this.currentPage === 'taskList') {
+                    this.loadDashboard();
+                    if (this.currentPage === 'taskList') {
+                        this.loadTaskList();
+                    }
+                }
+            }
+            
+            loadTaskList() {
+                let tasks = this.db.getAllTasks();
+                
+                // Apply filters
+                tasks = this.applyTaskFilters(tasks);
+                
+                const tbody = document.getElementById('taskListTableBody');
+                if (!tbody) return;
+                
+                tbody.innerHTML = '';
+                
+                if (tasks.length === 0) {
+                    document.getElementById('emptyTaskList').style.display = 'block';
+                    return;
+                }
+                
+                document.getElementById('emptyTaskList').style.display = 'none';
+                
+                tasks.forEach(task => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><span class="task-type task-${task.type}">${task.type.toUpperCase()}</span></td>
+                        <td><strong>${task.title}</strong></td>
+                        <td>${task.description || 'No description'}</td>
+                        <td><span class="status-badge status-${task.status}">${task.status.toUpperCase()}</span></td>
+                        <td><span class="task-type task-${task.priority}">${task.priority.toUpperCase()}</span></td>
+                        <td>${this.getAssigneeName(task.assignee)}</td>
+                        <td>${task.date}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn edit" onclick="officeApp.editTask(${task.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn delete" onclick="officeApp.deleteTask(${task.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            applyTaskFilters(tasks) {
+                let filteredTasks = [...tasks];
+                
+                // Filter by type
+                if (this.filters.type) {
+                    filteredTasks = filteredTasks.filter(task => task.type === this.filters.type);
+                }
+                
+                // Filter by status
+                if (this.filters.status) {
+                    filteredTasks = filteredTasks.filter(task => task.status === this.filters.status);
+                }
+                
+                // Filter by priority
+                if (this.filters.priority) {
+                    filteredTasks = filteredTasks.filter(task => task.priority === this.filters.priority);
+                }
+                
+                // Filter by assignee
+                if (this.filters.assignee) {
+                    if (this.filters.assignee === 'unassigned') {
+                        filteredTasks = filteredTasks.filter(task => !task.assignee || task.assignee === '');
+                    } else {
+                        filteredTasks = filteredTasks.filter(task => task.assignee === this.filters.assignee);
+                    }
+                }
+                
+                // Filter by date range
+                if (this.filters.dateFrom) {
+                    filteredTasks = filteredTasks.filter(task => task.date >= this.filters.dateFrom);
+                }
+                
+                if (this.filters.dateTo) {
+                    filteredTasks = filteredTasks.filter(task => task.date <= this.filters.dateTo);
+                }
+                
+                // Filter by keyword
+                if (this.filters.keyword) {
+                    const keyword = this.filters.keyword.toLowerCase();
+                    filteredTasks = filteredTasks.filter(task => 
+                        task.title.toLowerCase().includes(keyword) || 
+                        (task.description && task.description.toLowerCase().includes(keyword))
+                    );
+                }
+                
+                return filteredTasks;
+            }
+            
+            applyFilters() {
+                // Get filter values
+                this.filters.type = document.getElementById('filterType').value;
+                this.filters.status = document.getElementById('filterStatus').value;
+                this.filters.priority = document.getElementById('filterPriority').value;
+                this.filters.assignee = document.getElementById('filterAssignee').value;
+                this.filters.dateFrom = document.getElementById('filterDateFrom').value;
+                this.filters.dateTo = document.getElementById('filterDateTo').value;
+                this.filters.keyword = document.getElementById('filterKeyword').value;
+                
+                // Apply filters and reload task list
+                this.loadTaskList();
+                
+                this.showNotification('Filters applied successfully', 'success');
+            }
+            
+            clearFilters() {
+                // Reset all filter inputs
+                document.getElementById('filterType').value = '';
+                document.getElementById('filterStatus').value = '';
+                document.getElementById('filterPriority').value = '';
+                document.getElementById('filterAssignee').value = '';
+                document.getElementById('filterDateFrom').value = '';
+                document.getElementById('filterDateTo').value = '';
+                document.getElementById('filterKeyword').value = '';
+                
+                // Reset filters object
+                this.filters = {
+                    type: '',
+                    status: '',
+                    priority: '',
+                    assignee: '',
+                    dateFrom: '',
+                    dateTo: '',
+                    keyword: ''
+                };
+                
+                // Reload task list
+                this.loadTaskList();
+                
+                this.showNotification('Filters cleared', 'info');
+            }
+            
+            editTask(id) {
+                const tasks = this.db.getAllTasks();
+                const task = tasks.find(t => t.id === id);
+                
+                if (!task) return;
+                
+                // Populate form with task data
+                document.getElementById('taskType').value = task.type;
+                document.getElementById('taskTitle').value = task.title;
+                document.getElementById('taskDescription').value = task.description || '';
+                document.getElementById('taskStatus').value = task.status;
+                document.getElementById('taskPriority').value = task.priority;
+                document.getElementById('taskComments').value = task.comments || '';
+                document.getElementById('taskAssignee').value = task.assignee || '';
+                document.getElementById('taskDate').value = task.date;
+                
+                // Navigate to task entry page
+                this.navigateToPage('tasks');
+                
+                // Update active menu
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                document.querySelector('[data-page="tasks"]').classList.add('active');
+                
+                this.showNotification('Task loaded for editing', 'info');
+            }
+            
+            deleteTask(id) {
+                if (confirm('Are you sure you want to delete this task?')) {
+                    this.db.deleteTask(id);
+                    this.showNotification('Task deleted successfully', 'warning');
+                    
+                    // Refresh views
+                    if (this.currentPage === 'dashboard') {
+                        this.loadDashboard();
+                    } else if (this.currentPage === 'taskList') {
+                        this.loadTaskList();
+                    }
+                }
+            }
+            
+            exportTasks() {
+                let tasks = this.db.getAllTasks();
+                
+                // Apply filters if on task list page
+                if (this.currentPage === 'taskList') {
+                    tasks = this.applyTaskFilters(tasks);
+                }
+                
+                if (tasks.length === 0) {
+                    this.showNotification('No tasks to export', 'warning');
+                    return;
+                }
+                
+                // Convert to CSV
+                let csv = 'ID,Type,Title,Description,Status,Priority,Assignee,Date,Comments\n';
+                
+                tasks.forEach(task => {
+                    csv += `"${task.id}","${task.type}","${task.title}","${task.description || ''}","${task.status}","${task.priority}","${this.getAssigneeName(task.assignee)}","${task.date}","${task.comments || ''}"\n`;
+                });
+                
+                // Create download link
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `yonas_office_tasks_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                
+                this.showNotification('Tasks exported successfully', 'success');
+            }
+            
+            generateReport() {
+                const reportType = document.getElementById('reportType').value;
+                const dateFrom = document.getElementById('reportDateFrom').value;
+                const dateTo = document.getElementById('reportDateTo').value;
+                
+                let tasks = this.db.getAllTasks();
+                
+                // Filter by date range if specified
+                if (dateFrom) {
+                    tasks = tasks.filter(task => task.date >= dateFrom);
+                }
+                
+                if (dateTo) {
+                    tasks = tasks.filter(task => task.date <= dateTo);
+                }
+                
+                let reportHTML = '';
+                
+                switch(reportType) {
+                    case 'summary':
+                        reportHTML = this.generateSummaryReport(tasks, dateFrom, dateTo);
+                        break;
+                    case 'type':
+                        reportHTML = this.generateTypeReport(tasks, dateFrom, dateTo);
+                        break;
+                    case 'status':
+                        reportHTML = this.generateStatusReport(tasks, dateFrom, dateTo);
+                        break;
+                    case 'priority':
+                        reportHTML = this.generatePriorityReport(tasks, dateFrom, dateTo);
+                        break;
+                    case 'assignee':
+                        reportHTML = this.generateAssigneeReport(tasks, dateFrom, dateTo);
+                        break;
+                    case 'time':
+                        reportHTML = this.generateTimeReport(tasks, dateFrom, dateTo);
+                        break;
+                    default:
+                        reportHTML = '<p>Please select a report type.</p>';
+                }
+                
+                document.getElementById('reportResults').innerHTML = reportHTML;
+                this.showNotification('Report generated successfully', 'success');
+            }
+            
+            generateSummaryReport(tasks, dateFrom, dateTo) {
+                const total = tasks.length;
+                const completed = tasks.filter(t => t.status === 'completed').length;
+                const inProgress = tasks.filter(t => t.status === 'inprogress').length;
+                const commented = tasks.filter(t => t.status === 'commented').length;
+                
+                const courtTasks = tasks.filter(t => t.type === 'court');
+                const officeTasks = tasks.filter(t => t.type === 'office');
+                const policeTasks = tasks.filter(t => t.type === 'police');
+                
+                const fromText = dateFrom || 'All time';
+                const toText = dateTo || 'Today';
+                
+                return `
+                    <h3>Task Summary Report</h3>
+                    <p>Report Period: ${fromText} to ${toText}</p>
+                    
+                    <div class="dashboard-cards" style="margin-top: 20px;">
+                        <div class="card">
+                            <div class="card-value">${total}</div>
+                            <div class="card-label">Total Tasks</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-value">${completed}</div>
+                            <div class="card-label">Completed</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-value">${inProgress}</div>
+                            <div class="card-label">In Progress</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-value">${commented}</div>
+                            <div class="card-label">Commented</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin-top: 30px;">Breakdown by Task Type</h4>
+                    <table class="task-table">
+                        <thead>
+                            <tr>
+                                <th>Task Type</th>
+                                <th>Total</th>
+                                <th>Completed</th>
+                                <th>In Progress</th>
+                                <th>Commented</th>
+                                <th>Completion Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Court</strong></td>
+                                <td>${courtTasks.length}</td>
+                                <td>${courtTasks.filter(t => t.status === 'completed').length}</td>
+                                <td>${courtTasks.filter(t => t.status === 'inprogress').length}</td>
+                                <td>${courtTasks.filter(t => t.status === 'commented').length}</td>
+                                <td>${courtTasks.length > 0 ? Math.round((courtTasks.filter(t => t.status === 'completed').length / courtTasks.length) * 100) : 0}%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Office</strong></td>
+                                <td>${officeTasks.length}</td>
+                                <td>${officeTasks.filter(t => t.status === 'completed').length}</td>
+                                <td>${officeTasks.filter(t => t.status === 'inprogress').length}</td>
+                                <td>${officeTasks.filter(t => t.status === 'commented').length}</td>
+                                <td>${officeTasks.length > 0 ? Math.round((officeTasks.filter(t => t.status === 'completed').length / officeTasks.length) * 100) : 0}%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Police</strong></td>
+                                <td>${policeTasks.length}</td>
+                                <td>${policeTasks.filter(t => t.status === 'completed').length}</td>
+                                <td>${policeTasks.filter(t => t.status === 'inprogress').length}</td>
+                                <td>${policeTasks.filter(t => t.status === 'commented').length}</td>
+                                <td>${policeTasks.length > 0 ? Math.round((policeTasks.filter(t => t.status === 'completed').length / policeTasks.length) * 100) : 0}%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+            }
+            
+            generateTypeReport(tasks, dateFrom, dateTo) {
+                const courtTasks = tasks.filter(t => t.type === 'court');
+                const officeTasks = tasks.filter(t => t.type === 'office');
+                const policeTasks = tasks.filter(t => t.type === 'police');
+                
+                const fromText = dateFrom || 'All time';
+                const toText = dateTo || 'Today';
+                
+                return `
+                    <h3>Report by Task Type</h3>
+                    <p>Report Period: ${fromText} to ${toText}</p>
+                    
+                    <h4 style="margin-top: 25px; color: #2980b9;">Court Tasks (${courtTasks.length})</h4>
+                    ${this.generateTaskTable(courtTasks)}
+                    
+                    <h4 style="margin-top: 25px; color: #27ae60;">Office Tasks (${officeTasks.length})</h4>
+                    ${this.generateTaskTable(officeTasks)}
+                    
+                    <h4 style="margin-top: 25px; color: #f39c12;">Police Tasks (${policeTasks.length})</h4>
+                    ${this.generateTaskTable(policeTasks)}
+                `;
+            }
+            
+            generateTaskTable(taskList) {
+                if (taskList.length === 0) {
+                    return '<p>No tasks found.</p>';
+                }
+                
+                let tableHTML = `
+                    <table class="task-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Assignee</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                taskList.forEach(task => {
+                    tableHTML += `
+                        <tr>
+                            <td><strong>${task.title}</strong></td>
+                            <td>${task.description || 'N/A'}</td>
+                            <td><span class="status-badge status-${task.status}">${task.status.toUpperCase()}</span></td>
+                            <td><span class="task-type task-${task.priority}">${task.priority.toUpperCase()}</span></td>
+                            <td>${this.getAssigneeName(task.assignee)}</td>
+                            <td>${task.date}</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += '</tbody></table>';
+                return tableHTML;
+            }
+            
+            generateStatusReport(tasks, dateFrom, dateTo) {
+                const completedTasks = tasks.filter(t => t.status === 'completed');
+                const inProgressTasks = tasks.filter(t => t.status === 'inprogress');
+                const commentedTasks = tasks.filter(t => t.status === 'commented');
+                
+                const fromText = dateFrom || 'All time';
+                const toText = dateTo || 'Today';
+                
+                return `
+                    <h3>Report by Task Status</h3>
+                    <p>Report Period: ${fromText} to ${toText}</p>
+                    
+                    <h4 style="margin-top: 25px; color: #27ae60;">Completed Tasks (${completedTasks.length})</h4>
+                    ${this.generateTaskTable(completedTasks)}
+                    
+                    <h4 style="margin-top: 25px; color: #f39c12;">In Progress Tasks (${inProgressTasks.length})</h4>
+                    ${this.generateTaskTable(inProgressTasks)}
+                    
+                    <h4 style="margin-top: 25px; color: #e74c3c;">Commented Tasks (${commentedTasks.length})</h4>
+                    ${this.generateTaskTable(commentedTasks)}
+                `;
+            }
+            
+            generatePriorityReport(tasks, dateFrom, dateTo) {
+                const urgentTasks = tasks.filter(t => t.priority === 'urgent');
+                const highTasks = tasks.filter(t => t.priority === 'high');
+                const mediumTasks = tasks.filter(t => t.priority === 'medium');
+                const lowTasks = tasks.filter(t => t.priority === 'low');
+                
+                const fromText = dateFrom || 'All time';
+                const toText = dateTo || 'Today';
+                
+                return `
+                    <h3>Report by Task Priority</h3>
+                    <p>Report Period: ${fromText} to ${toText}</p>
+                    
+                    <h4 style="margin-top: 25px; color: #e74c3c;">Urgent Priority Tasks (${urgentTasks.length})</h4>
+                    ${this.generateTaskTable(urgentTasks)}
+                    
+                    <h4 style="margin-top: 25px; color: #f39c12;">High Priority Tasks (${highTasks.length})</h4>
+                    ${this.generateTaskTable(highTasks)}
+                    
+                    <h4 style="margin-top: 25px; color: #3498db;">Medium Priority Tasks (${mediumTasks.length})</h4>
+                    ${this.generateTaskTable(mediumTasks)}
+                    
+                    <h4 style="margin-top: 25px; color: #2c3e50;">Low Priority Tasks (${lowTasks.length})</h4>
+                    ${this.generateTaskTable(lowTasks)}
+                `;
+            }
+            
+            generateAssigneeReport(tasks, dateFrom, dateTo) {
+                const users = this.db.getAllUsers();
+                const fromText = dateFrom || 'All time';
+                const toText = dateTo || 'Today';
+                
+                let reportHTML = `
+                    <h3>Report by Assignee</h3>
+                    <p>Report Period: ${fromText} to ${toText}</p>
+                `;
+                
+                users.forEach(user => {
+                    if (user.status === 'active') {
+                        const userTasks = tasks.filter(t => t.assignee === user.username);
+                        if (userTasks.length > 0) {
+                            reportHTML += `
+                                <h4 style="margin-top: 25px;">${user.fullName} (${userTasks.length} tasks)</h4>
+                                ${this.generateTaskTable(userTasks)}
+                            `;
+                        }
+                    }
+                });
+                
+                // Unassigned tasks
+                const unassignedTasks = tasks.filter(t => !t.assignee || t.assignee === '');
+                if (unassignedTasks.length > 0) {
+                    reportHTML += `
+                        <h4 style="margin-top: 25px;">Unassigned Tasks (${unassignedTasks.length})</h4>
+                        ${this.generateTaskTable(unassignedTasks)}
+                    `;
+                }
+                
+                return reportHTML;
+            }
+            
+            generateTimeReport(tasks, dateFrom, dateTo) {
+                // Group tasks by date
+                const tasksByDate = {};
+                tasks.forEach(task => {
+                    if (!tasksByDate[task.date]) {
+                        tasksByDate[task.date] = [];
+                    }
+                    tasksByDate[task.date].push(task);
+                });
+                
+                // Sort dates
+                const dates = Object.keys(tasksByDate).sort();
+                
+                const fromText = dateFrom || 'All time';
+                const toText = dateTo || 'Today';
+                
+                let tableHTML = `
+                    <h3>Time Analysis Report</h3>
+                    <p>Report Period: ${fromText} to ${toText}</p>
+                    
+                    <table class="task-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Total Tasks</th>
+                                <th>Completed</th>
+                                <th>In Progress</th>
+                                <th>Completion Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                dates.forEach(date => {
+                    const dateTasks = tasksByDate[date];
+                    const completed = dateTasks.filter(t => t.status === 'completed').length;
+                    const inProgress = dateTasks.filter(t => t.status === 'inprogress').length;
+                    const completionRate = dateTasks.length > 0 ? Math.round((completed / dateTasks.length) * 100) : 0;
+                    
+                    tableHTML += `
+                        <tr>
+                            <td><strong>${date}</strong></td>
+                            <td>${dateTasks.length}</td>
+                            <td>${completed}</td>
+                            <td>${inProgress}</td>
+                            <td>${completionRate}%</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += '</tbody></table>';
+                return tableHTML;
+            }
+            
+            exportReport() {
+                const reportContent = document.getElementById('reportResults').innerHTML;
+                
+                if (!reportContent || reportContent.includes('Select report type')) {
+                    this.showNotification('No report to export. Generate a report first.', 'warning');
+                    return;
+                }
+                
+                // Create a printable version
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Yonas Office Management Report</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            h1, h2, h3, h4 { color: #333; }
+                            table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+                            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+                            th { background-color: #f2f2f2; }
+                            .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; }
+                            .completed { background-color: #d4edda; color: #155724; }
+                            .inprogress { background-color: #fff3cd; color: #856404; }
+                            .commented { background-color: #f8d7da; color: #721c24; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Yonas Office Management Report</h1>
+                        <p>Generated on: ${new Date().toLocaleDateString()}</p>
+                        <hr>
+                        ${reportContent}
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            }
+            
+            printReport() {
+                const reportContent = document.getElementById('reportResults').innerHTML;
+                
+                if (!reportContent || reportContent.includes('Select report type')) {
+                    this.showNotification('No report to print. Generate a report first.', 'warning');
+                    return;
+                }
+                
+                const printContent = `
+                    <div style="font-family: Arial, sans-serif; padding: 20px;">
+                        <h1 style="color: #333; border-bottom: 2px solid #2c3e50; padding-bottom: 10px;">Yonas Office Management Report</h1>
+                        <p><strong>Generated on:</strong> ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}</p>
+                        <div style="margin-top: 20px;">
+                            ${reportContent}
+                        </div>
+                    </div>
+                `;
+                
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Yonas Office Management Report</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+                            h1, h2, h3, h4 { color: #333; }
+                            table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+                            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                            th { background-color: #f2f2f2; }
+                            .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; }
+                        </style>
+                    </head>
+                    <body>
+                        ${printContent}
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.focus();
+                printWindow.print();
+            }
+            
+            loadAnalytics() {
+                const tasks = this.db.getAllTasks();
+                
+                // Generate insights
+                this.generateInsights(tasks);
+                
+                // Load trend chart
+                this.loadTrendChart(tasks);
+                
+                // Load assignee performance chart
+                this.loadAssigneeChart(tasks);
+            }
+            
+            generateInsights(tasks) {
+                const totalTasks = tasks.length;
+                const completedTasks = tasks.filter(t => t.status === 'completed').length;
+                const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+                
+                // Find most common task type
+                const typeCounts = {
+                    court: tasks.filter(t => t.type === 'court').length,
+                    office: tasks.filter(t => t.type === 'office').length,
+                    police: tasks.filter(t => t.type === 'police').length
+                };
+                
+                const mostCommonType = Object.keys(typeCounts).reduce((a, b) => typeCounts[a] > typeCounts[b] ? a : b, 'office');
+                
+                // Find overdue tasks (in progress for more than 7 days)
+                const overdueTasks = tasks.filter(task => {
+                    if (task.status === 'inprogress') {
+                        const taskDate = new Date(task.date);
+                        const today = new Date();
+                        const diffTime = Math.abs(today - taskDate);
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        return diffDays > 7;
+                    }
+                    return false;
+                });
+                
+                // Find busiest assignee
+                const assigneeCounts = {};
+                tasks.forEach(task => {
+                    if (task.assignee) {
+                        assigneeCounts[task.assignee] = (assigneeCounts[task.assignee] || 0) + 1;
+                    }
+                });
+                
+                const busiestAssigneeKey = Object.keys(assigneeCounts).reduce((a, b) => assigneeCounts[a] > assigneeCounts[b] ? a : b, 'None');
+                const busiestAssignee = this.getAssigneeName(busiestAssigneeKey);
+                
+                const insightsHTML = `
+                    <div class="dashboard-cards">
+                        <div class="card">
+                            <div class="card-value">${completionRate}%</div>
+                            <div class="card-label">Overall Completion Rate</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-value">${mostCommonType.toUpperCase()}</div>
+                            <div class="card-label">Most Common Task Type</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-value">${overdueTasks.length}</div>
+                            <div class="card-label">Overdue Tasks (>7 days)</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-value">${busiestAssignee}</div>
+                            <div class="card-label">Busiest Assignee</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <h4>Recommendations:</h4>
+                        <ul style="margin-top: 15px; padding-left: 20px;">
+                            ${overdueTasks.length > 0 ? `<li>Review ${overdueTasks.length} overdue tasks that have been in progress for more than 7 days.</li>` : ''}
+                            ${completionRate < 50 ? `<li>Focus on completing more tasks to improve the overall completion rate (currently ${completionRate}%).</li>` : ''}
+                            <li>Consider redistributing tasks from ${busiestAssignee} to balance workload.</li>
+                            <li>${mostCommonType.toUpperCase()} tasks are the most frequent. Consider streamlining processes for these tasks.</li>
+                        </ul>
+                    </div>
+                `;
+                
+                document.getElementById('insightsContent').innerHTML = insightsHTML;
+            }
+            
+            loadTrendChart(tasks) {
+                // Get tasks from last 7 days
+                const last7Days = [];
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    last7Days.push(date.toISOString().split('T')[0]);
+                }
+                
+                // Count tasks per day
+                const taskCounts = last7Days.map(date => {
+                    return tasks.filter(task => task.date === date).length;
+                });
+                
+                // Create chart
+                const trendCtx = document.getElementById('trendChart');
+                if (!trendCtx) return;
+                
+                if (this.charts.trendChart) {
+                    this.charts.trendChart.destroy();
+                }
+                
+                this.charts.trendChart = new Chart(trendCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: last7Days.map(date => new Date(date).toLocaleDateString('en-US', { weekday: 'short' })),
+                        datasets: [{
+                            label: 'Tasks Created',
+                            data: taskCounts,
+                            borderColor: 'rgba(44, 62, 80, 1)',
+                            backgroundColor: 'rgba(44, 62, 80, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            loadAssigneeChart(tasks) {
+                const users = this.db.getAllUsers().filter(user => user.status === 'active');
+                const assigneeData = [];
+                
+                users.forEach(user => {
+                    const userTasks = tasks.filter(task => task.assignee === user.username);
+                    const completedTasks = userTasks.filter(task => task.status === 'completed').length;
+                    const completionRate = userTasks.length > 0 ? Math.round((completedTasks / userTasks.length) * 100) : 0;
+                    
+                    assigneeData.push({
+                        name: user.fullName,
+                        tasks: userTasks.length,
+                        completionRate: completionRate
+                    });
+                });
+                
+                // Sort by completion rate
+                assigneeData.sort((a, b) => b.completionRate - a.completionRate);
+                
+                // Create chart
+                const assigneeCtx = document.getElementById('assigneeChart');
+                if (!assigneeCtx) return;
+                
+                if (this.charts.assigneeChart) {
+                    this.charts.assigneeChart.destroy();
+                }
+                
+                this.charts.assigneeChart = new Chart(assigneeCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: assigneeData.map(d => d.name),
+                        datasets: [
+                            {
+                                label: 'Task Count',
+                                data: assigneeData.map(d => d.tasks),
+                                backgroundColor: 'rgba(44, 62, 80, 0.8)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Completion Rate %',
+                                data: assigneeData.map(d => d.completionRate),
+                                backgroundColor: 'rgba(52, 152, 219, 0.8)',
+                                borderWidth: 1,
+                                type: 'line',
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Task Count'
+                                }
+                            },
+                            y1: {
+                                beginAtZero: true,
+                                max: 100,
+                                position: 'right',
+                                title: {
+                                    display: true,
+                                    text: 'Completion Rate %'
+                                },
+                                grid: {
+                                    drawOnChartArea: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            loadUsers() {
+                const users = this.db.getAllUsers();
+                const tbody = document.getElementById('usersTableBody');
+                if (!tbody) return;
+                
+                tbody.innerHTML = '';
+                
+                users.forEach(user => {
+                    // Count tasks assigned to this user
+                    const tasks = this.db.getAllTasks();
+                    const userTasks = tasks.filter(task => task.assignee === user.username);
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${user.fullName}</strong></td>
+                        <td>${user.username}</td>
+                        <td><span class="task-type task-${user.role}">${user.role.toUpperCase()}</span></td>
+                        <td>${user.email || 'N/A'}</td>
+                        <td>${userTasks.length}</td>
+                        <td><span class="status-badge status-${user.status}">${user.status.toUpperCase()}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn edit" onclick="officeApp.editUser(${user.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                ${user.username !== 'yonas' ? `
+                                    <button class="action-btn delete" onclick="officeApp.deleteUser(${user.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            openUserModal(userId = null) {
+                const modal = document.getElementById('userModal');
+                const form = document.getElementById('userForm');
+                
+                if (userId) {
+                    // Edit mode
+                    document.getElementById('modalUserTitle').textContent = 'Edit User';
+                    const users = this.db.getAllUsers();
+                    const user = users.find(u => u.id === userId);
+                    
+                    if (user) {
+                        document.getElementById('userId').value = user.id;
+                        document.getElementById('userFullName').value = user.fullName;
+                        document.getElementById('userUsername').value = user.username;
+                        document.getElementById('userPassword').value = user.password;
+                        document.getElementById('userEmail').value = user.email || '';
+                        document.getElementById('userRole').value = user.role;
+                        document.getElementById('userStatus').value = user.status;
+                    }
+                } else {
+                    // Add mode
+                    document.getElementById('modalUserTitle').textContent = 'Add New User';
+                    form.reset();
+                    document.getElementById('userId').value = '';
+                    document.getElementById('userStatus').value = 'active';
+                }
+                
+                modal.style.display = 'flex';
+            }
+            
+            closeUserModal() {
+                document.getElementById('userModal').style.display = 'none';
+                document.getElementById('userForm').reset();
+            }
+            
+            saveUser() {
+                const userId = document.getElementById('userId').value;
+                const user = {
+                    fullName: document.getElementById('userFullName').value,
+                    username: document.getElementById('userUsername').value,
+                    password: document.getElementById('userPassword').value,
+                    email: document.getElementById('userEmail').value,
+                    role: document.getElementById('userRole').value,
+                    status: document.getElementById('userStatus').value
+                };
+                
+                // Validate required fields
+                if (!user.fullName || !user.username || !user.password || !user.role) {
+                    this.showNotification('Please fill in all required fields', 'error');
+                    return;
+                }
+                
+                if (userId) {
+                    user.id = parseInt(userId);
+                }
+                
+                this.db.saveUser(user);
+                this.closeUserModal();
+                this.loadUsers();
+                
+                this.showNotification(`User ${userId ? 'updated' : 'added'} successfully`, 'success');
+            }
+            
+            editUser(id) {
+                this.openUserModal(id);
+            }
+            
+            deleteUser(id) {
+                if (confirm('Are you sure you want to delete this user?')) {
+                    this.db.deleteUser(id);
+                    this.loadUsers();
+                    this.showNotification('User deleted successfully', 'warning');
+                }
+            }
+            
+            loadSettings() {
+                const settings = this.db.getSettings();
+                
+                if (settings.systemName) {
+                    document.getElementById('systemName').value = settings.systemName;
+                }
+                
+                if (settings.defaultTaskType) {
+                    document.getElementById('defaultTaskType').value = settings.defaultTaskType;
+                }
+                
+                if (settings.itemsPerPage) {
+                    document.getElementById('itemsPerPage').value = settings.itemsPerPage;
+                }
+                
+                if (settings.autoRefresh) {
+                    document.getElementById('autoRefresh').value = settings.autoRefresh;
+                }
+            }
+            
+            saveSettings() {
+                const settings = {
+                    systemName: document.getElementById('systemName').value,
+                    defaultTaskType: document.getElementById('defaultTaskType').value,
+                    itemsPerPage: document.getElementById('itemsPerPage').value,
+                    autoRefresh: document.getElementById('autoRefresh').value
+                };
+                
+                this.db.saveSettings(settings);
+                this.showNotification('Settings saved successfully', 'success');
+                
+                // Apply settings
+                this.setupAutoRefresh();
+            }
+            
+            setupAutoRefresh() {
+                // Clear existing interval
+                if (this.refreshInterval) {
+                    clearInterval(this.refreshInterval);
+                }
+                
+                const settings = this.db.getSettings();
+                const refreshSeconds = parseInt(settings.autoRefresh);
+                
+                if (refreshSeconds > 0 && this.currentPage === 'dashboard') {
+                    this.refreshInterval = setInterval(() => {
+                        this.loadDashboard();
+                    }, refreshSeconds * 1000);
+                }
+            }
+            
+            backupData() {
+                const data = this.db.backupData();
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `yonas_office_backup_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                
+                this.showNotification('Data backed up successfully', 'success');
+            }
+            
+            restoreData() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = (event) => {
+                        const data = event.target.result;
+                        const success = this.db.restoreData(data);
+                        
+                        if (success) {
+                            this.showNotification('Data restored successfully', 'success');
+                            this.loadDashboard();
+                            this.loadUsers();
+                            this.loadSettings();
+                        } else {
+                            this.showNotification('Failed to restore data. Invalid file format.', 'error');
+                        }
+                    };
+                    
+                    reader.readAsText(file);
+                };
+                
+                input.click();
+            }
+            
+            // Utility methods
+            capitalizeFirstLetter(string) {
+                if (!string) return '';
+                return string.charAt(0).toUpperCase() + string.slice(1);
+            }
+            
+            getAssigneeName(username) {
+                if (!username || username === '') return 'Unassigned';
+                
+                const users = this.db.getAllUsers();
+                const user = users.find(u => u.username === username);
+                return user ? user.fullName : username;
+            }
+            
+            showNotification(message, type = 'info') {
+                const container = document.getElementById('notificationContainer');
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                    <button class="close-notification">&times;</button>
+                `;
+                
+                container.appendChild(notification);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.style.opacity = '0';
+                        notification.style.transform = 'translateX(100%)';
+                        setTimeout(() => {
+                            if (notification.parentNode) {
+                                notification.parentNode.removeChild(notification);
+                            }
+                        }, 300);
+                    }
+                }, 5000);
+                
+                // Close button
+                notification.querySelector('.close-notification').addEventListener('click', () => {
+                    if (notification.parentNode) {
+                        notification.style.opacity = '0';
+                        notification.style.transform = 'translateX(100%)';
+                        setTimeout(() => {
+                            if (notification.parentNode) {
+                                notification.parentNode.removeChild(notification);
+                            }
+                        }, 300);
+                    }
+                });
+            }
+        }
+        
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.officeApp = new OfficeManagementApp();
+        });
+    </script>
+</body>
+</html>
